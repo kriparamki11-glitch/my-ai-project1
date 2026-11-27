@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CropGuard — Farmer Crop Disease Diagnostic Assistant</title>
+  <meta
+    name="description"
+    content="Upload a crop or leaf photo to identify possible plant diseases, view symptom overlays, and get immediate field management, organic, and preventative guidance."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="CropGuard Home">
+        <span class="brand-mark" aria-hidden="true">🌱</span>
+        <span>
+          <strong class="brand-name">CropGuard</strong>
+          <small class="brand-sub">Field Crop Disease Assistant</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#diagnose-section" class="nav-link active">Diagnose Photo</a>
+        <a href="#library-section" class="nav-link">Disease Guide</a>
+        <a href="#history-section" class="nav-link">
+          Field Log <span id="history-count-badge" class="pill-count">0</span>
+        </a>
+        <button id="open-ai-settings-btn" type="button" class="btn btn-ghost btn-sm">
+          <span aria-hidden="true">⚙️</span> AI Second Opinion
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Strip -->
+    <section class="hero-strip">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Works Offline in the Field • Instant Leaf Screening</div>
+          <h1>Spot crop diseases early—right from your field photo.</h1>
+          <p class="hero-lead">
+            Snap or upload a close-up photo of a leaf showing spots, yellowing, rust, or mold.
+            CropGuard analyzes lesion colors and patterns locally in your browser and gives clear
+            organic, chemical, and preventative next steps.
+          </p>
+        </div>
+        <div class="hero-tips-card">
+          <h2>📸 Tips for an Accurate Scan</h2>
+          <ul>
+            <li>Hold camera <strong>15–25 cm (6–10 in)</strong> from a single affected leaf.</li>
+            <li>Shoot in <strong>even natural daylight</strong>—avoid harsh shadows or flash glare.</li>
+            <li>Include the border between healthy green tissue and diseased spots.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Diagnostic Workbench -->
+    <section id="diagnose-section" class="workbench-section">
+      <div class="container workbench-grid">
+        <!-- LEFT COLUMN: Upload & Field Context -->
+        <div class="workbench-controls">
+          <div class="card upload-card">
+            <div class="card-header-row">
+              <h2>1. Upload Crop Photo</h2>
+              <span class="badge badge-neutral">Private • Local Analysis</span>
+            </div>
+
+            <div
+              id="drop-zone"
+              class="drop-zone"
+              tabindex="0"
+              role="button"
+              aria-label="Drop a crop leaf image here or click to browse"
+            >
+              <input
+                id="file-input"
+                type="file"
+                accept="image/*"
+                class="sr-only"
+              />
+              <input
+                id="camera-input"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                class="sr-only"
+              />
+
+              <div class="drop-zone-icon" aria-hidden="true">🍃</div>
+              <p class="drop-zone-title">Drag &amp; drop a leaf photo here</p>
+              <p class="drop-zone-sub">Supports JPG, PNG, WebP from phone or drone</p>
+
+              <div class="upload-btn-group">
+                <button id="browse-btn" type="button" class="btn btn-primary">
+                  Choose Photo
+                </button>
+                <button id="camera-btn" type="button" class="btn btn-secondary">
+                  📷 Take Field Photo
+                </button>
+              </div>
+            </div>
+
+            <div class="samples-box">
+              <span class="samples-label">No photo handy? Try a sample field leaf:</span>
+              <div class="samples-grid">
+                <button
+                  type="button"
+                  class="sample-chip"
+                  data-sample="assets/samples/tomato-early-blight.jpg"
+                  data-crop="tomato"
+                  data-label="Tomato Leaf (Spots)"
+                >
+                  <img src="assets/samples/tomato-early-blight.jpg" alt="Sample tomato leaf with brown spots" />
+                  <span>Tomato Spots</span>
+                </button>
+                <button
+                  type="button"
+                  class="sample-chip"
+                  data-sample="assets/samples/powdery-leaf.jpg"
+                  data-crop="cucurbit"
+                  data-label="Squash Leaf (Powdery Mildew)"
+                >
+                  <img src="assets/samples/powdery-leaf.jpg" alt="Sample squash leaf with white powdery patches" />
+                  <span>Squash Mildew</span>
+                </button>
+                <button
+                  type="button"
+                  class="sample-chip"
+                  data-sample="assets/samples/healthy-leaf.jpg"
+                  data-crop="tomato"
+                  data-label="Healthy Tomato Leaf"
+                >
+                  <img src="assets/samples/healthy-leaf.jpg" alt="Sample healthy green tomato leaf" />
+                  <span>Healthy Leaf</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Crop Selection -->
+          <div class="card context-card">
+            <div class="card-header-row">
+              <h2>2. Crop &amp; Field Observations</h2>
+              <span class="helper-text">Optional — boosts accuracy</span>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">Which crop is this?</label>
+              <div id="crop-pills" class="pill-selector" role="radiogroup" aria-label="Crop Type"></div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">What else do you notice in the field?</label>
+              <div id="symptom-tags" class="checkbox-pills"></div>
+            </div>
+
+            <div class="reanalyze-row">
+              <button id="reanalyze-btn" type="button" class="btn btn-primary btn-full" disabled>
+                Re-Analyze Photo With Selected Context
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Visual Inspector & Diagnosis Results -->
+        <div class="workbench-results">
+          <!-- Empty State -->
+          <div id="empty-state-card" class="card empty-state-card">
+            <div class="empty-illustration" aria-hidden="true">🔬🌾</div>
+            <h3>Ready to Inspect Your Crop</h3>
+            <p>
+              Upload a photo on the left—or click one of the <strong>sample field leaves</strong>—to
+              see symptom highlighting, probable diseases, and step-by-step treatment options.
+            </p>
+            <div class="empty-highlights">
+              <div>
+                <strong>16+ Major Diseases</strong>
+                <span>Tomato, potato, corn, wheat, rice, grape, apple, cotton &amp; cucurbits</span>
+              </div>
+              <div>
+                <strong>Symptom Map Overlay</strong>
+                <span>Highlights chlorosis, necrosis, rust &amp; powdery patches</span>
+              </div>
+              <div>
+                <strong>Actionable Field Plans</strong>
+                <span>Immediate steps, organic options &amp; chemical rotation</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Results Container -->
+          <div id="results-container" class="results-stack hidden">
+            <!-- Image Inspector + Tissue Metrics -->
+            <div class="card inspector-card">
+              <div class="card-header-row">
+                <div>
+                  <h2 id="inspected-filename">Leaf Inspection</h2>
+                  <p id="inspected-subtitle" class="muted-small">Visual segmentation complete</p>
+                </div>
+                <div class="view-toggle" role="group" aria-label="Image View Mode">
+                  <button id="view-original-btn" type="button" class="toggle-btn active">Original</button>
+                  <button id="view-overlay-btn" type="button" class="toggle-btn">Symptom Map</button>
+                </div>
+              </div>
+
+              <div class="preview-stage">
+                <img id="preview-image" alt="Uploaded crop leaf preview" />
+                <img id="overlay-image" class="hidden" alt="Highlighted crop symptom heatmap overlay" />
+              </div>
+
+              <div id="overlay-legend" class="overlay-legend">
+                <span class="legend-item"><i class="dot dot-green"></i> Healthy Green</span>
+                <span class="legend-item"><i class="dot dot-yellow"></i> Chlorosis (Yellowing)</span>
+                <span class="legend-item"><i class="dot dot-red"></i> Necrotic / Dark Spots</span>
+                <span class="legend-item"><i class="dot dot-orange"></i> Rust Pustules</span>
+                <span class="legend-item"><i class="dot dot-cyan"></i> Powdery Coating</span>
+                <span class="legend-item"><i class="dot dot-purple"></i> Gray / Water-Soaked</span>
+              </div>
+
+              <div id="tissue-bars" class="tissue-bars" aria-label="Leaf color breakdown"></div>
+            </div>
+
+            <!-- Warning banner when photo does not look like foliage -->
+            <div id="low-plant-warning" class="alert-banner alert-warning hidden" role="alert">
+              <strong>Low leaf visibility detected:</strong> This image appears to contain very little
+              green/brown plant foliage or heavy glare. Results below may be unreliable—try zooming in
+              closer on the leaf in natural daylight.
+            </div>
+
+            <!-- Primary Diagnosis Card -->
+            <div id="primary-diagnosis-card" class="card diagnosis-card">
+              <div class="diag-top-row">
+                <div>
+                  <div class="diag-badges">
+                    <span id="diag-severity-badge" class="badge">Severity</span>
+                    <span id="diag-pathogen-badge" class="badge badge-neutral">Pathogen</span>
+                    <span id="diag-confidence-badge" class="badge badge-accent">0% Match</span>
+                  </div>
+                  <h2 id="diag-title" class="diag-title">Disease Name</h2>
+                  <p id="diag-pathogen-name" class="diag-scientific"></p>
+                </div>
+                <div class="diag-actions-top no-print">
+                  <button id="save-history-btn" type="button" class="btn btn-secondary btn-sm">
+                    💾 Save to Log
+                  </button>
+                  <button id="print-report-btn" type="button" class="btn btn-ghost btn-sm">
+                    🖨️ Print
+                  </button>
+                  <button id="copy-report-btn" type="button" class="btn btn-ghost btn-sm">
+                    📋 Copy
+                  </button>
+                </div>
+              </div>
+
+              <p id="diag-summary" class="diag-summary"></p>
+
+              <div class="why-matched-box">
+                <h3>Why this matched</h3>
+                <ul id="diag-reasons" class="reasons-list"></ul>
+              </div>
+
+              <div class="conditions-strip">
+                <strong>Favorable Weather / Conditions:</strong>
+                <span id="diag-conditions"></span>
+              </div>
+
+              <!-- Action Plan Tabs -->
+              <div class="tabs-header no-print" role="tablist" aria-label="Management Guidance">
+                <button class="tab-btn active" role="tab" aria-selected="true" data-tab="immediate">
+                  Immediate Steps
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="organic">
+                  Organic &amp; Bio
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="chemical">
+                  Chemical Control
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="prevention">
+                  Prevention &amp; Look-Alikes
+                </button>
+              </div>
+
+              <div class="tab-panels">
+                <div id="tab-immediate" class="tab-panel active">
+                  <h4>Key Field Symptoms to Confirm</h4>
+                  <ul id="diag-symptoms-list" class="check-list"></ul>
+                  <h4>Do This Today</h4>
+                  <ul id="diag-immediate-list" class="action-list"></ul>
+                </div>
+
+                <div id="tab-organic" class="tab-panel">
+                  <h4>Organic &amp; Biological Management</h4>
+                  <ul id="diag-organic-list" class="action-list"></ul>
+                </div>
+
+                <div id="tab-chemical" class="tab-panel">
+                  <h4>Conventional Chemical Options</h4>
+                  <ul id="diag-chemical-list" class="action-list"></ul>
+                  <p class="safety-note">
+                    ⚠️ Always verify local registration, follow pre-harvest intervals (PHI), rotate
+                    FRAC/IRAC mode-of-action groups, and wear recommended PPE.
+                  </p>
+                </div>
+
+                <div id="tab-prevention" class="tab-panel">
+                  <h4>Long-Term Prevention</h4>
+                  <ul id="diag-prevention-list" class="action-list"></ul>
+                  <h4>Common Look-Alikes to Rule Out</h4>
+                  <ul id="diag-lookalikes-list" class="check-list"></ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Differential / Other Possible Matches -->
+            <div class="card differential-card">
+              <h3>Other Possible Matches (Click to Compare)</h3>
+              <p class="muted-small">
+                Multiple diseases can look similar early on. Review these differential possibilities:
+              </p>
+              <div id="differential-list" class="differential-grid"></div>
+            </div>
+
+            <!-- Optional AI Vision Second Opinion Card -->
+            <div class="card ai-opinion-card no-print">
+              <div class="card-header-row">
+                <div>
+                  <h3>Optional AI Vision Second Opinion</h3>
+                  <p class="muted-small">
+                    Send this leaf photo directly to Gemini Vision using your own API key (stored only
+                    in your browser session).
+                  </p>
+                </div>
+                <button id="run-ai-opinion-btn" type="button" class="btn btn-secondary btn-sm">
+                  ✨ Ask AI Vision
+                </button>
+              </div>
+              <div id="ai-opinion-output" class="ai-opinion-output hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Searchable Disease Guide -->
+    <section id="library-section" class="library-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Crop Disease Reference Guide</h2>
+            <p class="muted">
+              Browse symptoms, look-alikes, and management guidance anytime—even without uploading a photo.
+            </p>
+          </div>
+          <div class="library-filters">
+            <input
+              id="library-search"
+              type="search"
+              class="search-input"
+              placeholder="Search disease, crop, or pathogen..."
+              aria-label="Search crop diseases"
+            />
+            <select id="library-crop-filter" class="select-input" aria-label="Filter by crop">
+              <option value="all">All Crops</option>
+            </select>
+            <select id="library-type-filter" class="select-input" aria-label="Filter by pathogen type">
+              <option value="all">All Causes</option>
+              <option value="Fungus">Fungus</option>
+              <option value="Oomycete">Oomycete (Water Mold)</option>
+              <option value="Bacterium">Bacterium</option>
+              <option value="Virus">Virus</option>
+              <option value="Abiotic">Abiotic / Nutrient</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="library-grid" class="library-grid"></div>
+      </div>
+    </section>
+
+    <!-- Saved Field Scan History -->
+    <section id="history-section" class="history-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Saved Field Log</h2>
+            <p class="muted">
+              Saved locally in your browser so you can track disease progression across scouting visits.
+            </p>
+          </div>
+          <button id="clear-history-btn" type="button" class="btn btn-ghost btn-sm">
+            Clear Field Log
+          </button>
+        </div>
+        <div id="history-grid" class="history-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>CropGuard Field Assistant</strong> — Visual screening aid for farmers &amp; growers.
+      </p>
+      <p class="footer-disclaimer">
+        Disclaimer: Automated visual screening provides preliminary diagnostic candidates based on color
+        and lesion patterns. Before applying restricted pesticides or uprooting high-value crops, confirm
+        with your local agricultural extension office or plant diagnostic clinic.
+      </p>
+    </div>
+  </footer>
+
+  <!-- AI Settings Modal -->
+  <div id="ai-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 id="ai-modal-title">Optional AI Vision Settings</h3>
+        <button id="close-ai-modal-btn" type="button" class="icon-close" aria-label="Close modal">✕</button>
+      </div>
+      <p class="muted-small">
+        CropGuard works 100% offline with built-in leaf color &amp; lesion analysis. If you want an
+        extra multimodal AI Vision second opinion when online, paste a Gemini API key below. Your key
+        stays strictly in your browser's <code>sessionStorage</code>.
+      </p>
+      <div class="control-group">
+        <label for="gemini-key-input" class="control-label">Gemini API Key (Optional)</label>
+        <input
+          id="gemini-key-input"
+          type="password"
+          class="text-input"
+          placeholder="AIza..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="modal-actions">
+        <button id="clear-ai-key-btn" type="button" class="btn btn-ghost">Remove Key</button>
+        <button id="save-ai-key-btn" type="button" class="btn btn-primary">Save for Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disease Detail Modal (from Library) -->
+  <div id="library-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lib-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="card-header-row">
+        <div>
+          <span id="lib-modal-badges"></span>
+          <h3 id="lib-modal-title">Disease Detail</h3>
+          <p id="lib-modal-pathogen" class="muted-small"></p>
+        </div>
+        <button id="close-lib-modal-btn" type="button" class="icon-close" aria-label="Close disease guide modal">✕</button>
+      </div>
+      <div id="lib-modal-body" class="lib-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="js/diseases-db.js"></script>
+  <script defer src="js/vision-analyzer.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
